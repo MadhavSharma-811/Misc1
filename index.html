@@ -1031,20 +1031,20 @@
       transition: stroke-dashoffset 0.95s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .cal-day[data-day="24"] .brush-circle-svg path { transition-delay: 1s; }
-    .cal-day[data-day="25"] .brush-circle-svg path { transition-delay: 1.5s; }
-    .cal-day[data-day="26"] .brush-circle-svg path { transition-delay: 2s; }
+    .cal-day[data-day="24"] .brush-circle-svg path { transition-delay: 0.15s; }
+    .cal-day[data-day="25"] .brush-circle-svg path { transition-delay: 0.55s; }
+    .cal-day[data-day="26"] .brush-circle-svg path { transition-delay: 0.95s; }
 
     #dates .parchment-card.in-view .brush-circle-svg path {
       stroke-dashoffset: 0;
     }
 
     /* Subtle champagne-gold pulse/glow for the current device day in Jan 2027 */
-    .cal-day.is-today {
-      border-radius: 999px;
-      background: rgba(245, 224, 168, 0.24);
-      box-shadow: 0 0 0 1.5px rgba(196, 149, 66, 0.65), 0 0 14px rgba(217, 180, 104, 0.45);
-      animation: todayPulse 2.4s ease-in-out infinite;
+    .cal-day[data-day="17"] .brush-circle-svg path { transition-delay: 0.1s; }
+    .cal-day[data-day="18"] .brush-circle-svg path { transition-delay: 0.3s; }
+    .cal-day[data-day="24"] .brush-circle-svg path { transition-delay: 0.5s; }
+    .cal-day[data-day="25"] .brush-circle-svg path { transition-delay: 0.75s; }
+    .cal-day[data-day="26"] .brush-circle-svg path { transition-delay: 1.0s; }
     }
 
     @keyframes todayPulse {
@@ -1735,9 +1735,73 @@
       opacity: 1;
       transform: translate(-50%, 0);
     }
+
+    /* Floating Music Toggle Button (Top-Right, appears after gate opens) */
+    .music-toggle-btn {
+      position: fixed;
+      top: max(14px, env(safe-area-inset-top));
+      right: 14px;
+      z-index: 90;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid rgba(245, 224, 168, 0.52);
+      background: rgba(36, 12, 38, 0.76);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--gold-100);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.48);
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.86);
+      transition: opacity 0.45s var(--ease-silk), transform 0.35s var(--ease-spring), border-color 0.25s ease;
+    }
+
+    .music-toggle-btn.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: scale(1);
+    }
+
+    .music-toggle-btn:active {
+      transform: scale(0.92);
+    }
+
+    .music-toggle-btn.is-playing {
+      border-color: rgba(245, 224, 168, 0.9);
+      box-shadow:
+        0 8px 24px rgba(0, 0, 0, 0.48),
+        0 0 14px rgba(245, 224, 168, 0.35);
+    }
+
+    .music-toggle-btn.needs-file {
+      border-color: #e8b9a6;
+      border-style: dashed;
+    }
   </style>
 </head>
 <body class="gate-locked">
+  <!-- Background Music (Strictly started on bow gate open) -->
+  <audio id="weddingAudio" src="./din-shagna-da.mp3" preload="auto" loop playsinline></audio>
+  <input id="audioFileInput" type="file" accept="audio/*" hidden />
+
+  <!-- Floating Glassmorphic Music Toggle -->
+  <button id="musicToggleBtn" class="music-toggle-btn" type="button" aria-label="Toggle background music" aria-pressed="true">
+    <svg id="musicIconOn" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+      <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+      <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+    </svg>
+    <svg id="musicIconOff" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;" aria-hidden="true">
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+      <line x1="23" y1="9" x2="17" y2="15" />
+      <line x1="17" y1="9" x2="23" y2="15" />
+    </svg>
+  </button>
 
   <!-- =================================================================
        1. OPENING BOW COVER GATE (Gemini_Generated_Image(1).png)
@@ -1745,13 +1809,13 @@
   <div id="coverGate" role="dialog" aria-label="Wedding Invitation Cover">
     <input id="coverFileInput" type="file" accept="image/*" hidden />
 
-    <!--<button id="coverUtilBtn" class="cover-util-btn" type="button" title="Swap cover image">
+    <button id="coverUtilBtn" class="cover-util-btn" type="button" title="Swap cover image">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <rect x="3" y="3" width="18" height="18" rx="2" />
         <circle cx="8.5" cy="8.5" r="1.5" />
         <polyline points="21 15 16 10 5 21" />
       </svg>
-    </button> -->
+    </button>
 
     <button id="downloadBakedBtn" class="baked-download-btn" type="button" title="Download standalone wedding-invitation.html with cover image embedded">
       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
@@ -1889,7 +1953,7 @@
         </div>
 
         <div class="cal-grid" id="janCalendar" role="grid" aria-label="January 2027"></div>
-        <p class="cal-hint">Tap 24, 25, or 26 to jump directly to that ceremony</p>
+        <p class="cal-hint">Tap 17, 18, 24, 25, or 26 to jump directly to that ceremony</p>
 
         <div class="countdown-grid" aria-live="polite">
           <div class="cd-pill"><span id="cdDays" class="cd-num">--</span><span class="cd-lbl">Days</span></div>
@@ -1916,20 +1980,54 @@
       <h2 class="section-heading">The Celebrations</h2>
 
       <div class="quick-jump-row" role="tablist" aria-label="Ceremony Quick Jump">
-        <button class="jump-pill active" data-slide="0" type="button">24 Jan &middot; Sangeet</button>
-        <button class="jump-pill" data-slide="1" type="button">25 Jan &middot; Haldi</button>
-        <button class="jump-pill" data-slide="2" type="button">26 Jan &middot; Vivaah</button>
+        <button class="jump-pill active" data-slide="0" type="button">17–18 Jan &middot; Ramayan</button>
+        <button class="jump-pill" data-slide="1" type="button">24 Jan &middot; Sangeet</button>
+        <button class="jump-pill" data-slide="2" type="button">25 Jan &middot; Haldi</button>
+        <button class="jump-pill" data-slide="3" type="button">26 Jan &middot; Vivaah</button>
       </div>
 
       <div class="carousel-shell reveal-mask">
         <div class="jharokha-track" id="jharokhaTrack">
-          <!-- Slide 1: Sangeet Night -->
+          <!-- Slide 1: Shri Akhand Ramayan -->
           <article class="jharokha-slide is-active" data-slide-index="0">
+            <div class="glass-event-card">
+              <img class="event-bg-img" src="./Gemini_Generated_Image(12).png" alt="Shri Akhand Ramayan" />
+              <div class="event-glass-scrim" aria-hidden="true"></div>
+              <div class="event-card-body">
+                <!-- <span class="event-badge">Auspicious Beginning</span> -->
+                <h3 class="event-title">Shri Akhand Ramayan</h3>
+                <p class="event-datetime">Sunday &amp; Monday, 17th–18th January 2027</p>
+                <p class="event-venue-line">Venue: At Our Residence (Home)</p>
+
+                <button class="expand-toggle-btn" type="button" aria-expanded="false">
+                  <span>Ceremony Details</span>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <polyline points="6 9 12 15 18 9" />
+                  </svg>
+                </button>
+                <div class="event-details-drawer">
+                  <div class="event-details-inner">
+                    <p class="event-details-copy">
+                      Join our family as we seek divine blessings with the sacred recitation of the Ramayan, followed by Bhog &amp; Prasad.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="event-actions">
+                <button class="ev-btn ev-btn-gold ics-event-btn" data-event-key="ramayan" type="button">+ Calendar</button>
+                <button class="ev-btn ev-btn-plum map-dir-btn" data-venue-key="home" type="button">Directions</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Slide 2: Sangeet Night -->
+          <article class="jharokha-slide" data-slide-index="1">
             <div class="glass-event-card">
               <img class="event-bg-img" src="./Gemini_Generated_Image(9).png" alt="Sangeet Night" />
               <div class="event-glass-scrim" aria-hidden="true"></div>
               <div class="event-card-body">
-                <span class="event-badge">Evening One</span>
+                <!-- <span class="event-badge">Evening One</span> -->
                 <h3 class="event-title">Sangeet Night</h3>
                 <p class="event-datetime">Sunday, 24th January 2027 &middot; 7:00 PM onwards</p>
                 <p class="event-venue-line">Venue: KR Blessing</p>
@@ -1956,13 +2054,13 @@
             </div>
           </article>
 
-          <!-- Slide 2: Phoolon Wali Haldi -->
-          <article class="jharokha-slide" data-slide-index="1">
+          <!-- Slide 3: Phoolon Wali Haldi -->
+          <article class="jharokha-slide" data-slide-index="2">
             <div class="glass-event-card">
               <img class="event-bg-img" src="./Gemini_Generated_Image(10).png" alt="Phoolon Wali Haldi" />
               <div class="event-glass-scrim" aria-hidden="true"></div>
               <div class="event-card-body">
-                <span class="event-badge">Morning Two</span>
+                <!-- <span class="event-badge">Morning Two</span> -->
                 <h3 class="event-title">Phoolon Wali Haldi</h3>
                 <p class="event-datetime">Monday, 25th January 2027 &middot; 10:30 AM onwards</p>
                 <p class="event-venue-line">Venue: At Our Residence (Home)</p>
@@ -1989,13 +2087,13 @@
             </div>
           </article>
 
-          <!-- Slide 3: The Wedding (Vivaah) -->
-          <article class="jharokha-slide" data-slide-index="2">
+          <!-- Slide 4: The Wedding (Vivaah) -->
+          <article class="jharokha-slide" data-slide-index="3">
             <div class="glass-event-card">
               <img class="event-bg-img" src="./Gemini_Generated_Image(11).png" alt="The Wedding" />
               <div class="event-glass-scrim" aria-hidden="true"></div>
               <div class="event-card-body">
-                <span class="event-badge">The Auspicious Union</span>
+                <!-- <span class="event-badge">The Auspicious Union</span> -->
                 <h3 class="event-title">The Wedding (Vivaah)</h3>
                 <p class="event-datetime">Tuesday, 26th January 2027 &middot; 10:00 AM onwards</p>
                 <p class="event-venue-line">Venue: Golden Valley</p>
@@ -2033,6 +2131,7 @@
             <button class="car-dot active" data-slide="0" type="button" aria-label="Slide 1"></button>
             <button class="car-dot" data-slide="1" type="button" aria-label="Slide 2"></button>
             <button class="car-dot" data-slide="2" type="button" aria-label="Slide 3"></button>
+            <button class="car-dot" data-slide="3" type="button" aria-label="Slide 4"></button>
           </div>
           <button id="carNextBtn" class="car-arrow" type="button" aria-label="Next ceremony">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
@@ -2310,11 +2409,94 @@
       const bowPillBtn = document.getElementById("bowPillBtn");
       const bowRingFill = document.getElementById("bowRingFill");
       const dustCanvas = document.getElementById("dustCanvas");
+      const weddingAudio = document.getElementById("weddingAudio");
+      const audioFileInput = document.getElementById("audioFileInput");
+      const musicToggleBtn = document.getElementById("musicToggleBtn");
+      const musicIconOn = document.getElementById("musicIconOn");
+      const musicIconOff = document.getElementById("musicIconOff");
       const RING_CIRC = 2 * Math.PI * 44;
       let isGateOpening = false;
       let holdRaf = null;
       let holdStart = 0;
+      let audioLoadFailed = false;
       const HOLD_MS = 520;
+
+      function updateMusicToggleUI(isPlaying) {
+        if (!musicToggleBtn || !musicIconOn || !musicIconOff) return;
+        musicToggleBtn.setAttribute("aria-pressed", String(isPlaying));
+        musicToggleBtn.classList.toggle("is-playing", isPlaying);
+        musicIconOn.style.display = isPlaying ? "block" : "none";
+        musicIconOff.style.display = isPlaying ? "none" : "block";
+      }
+
+      if (weddingAudio) {
+        weddingAudio.addEventListener("error", () => {
+          audioLoadFailed = true;
+          updateMusicToggleUI(false);
+          if (musicToggleBtn) {
+            musicToggleBtn.classList.add("needs-file");
+            musicToggleBtn.title = "Audio file missing in preview — tap to load MP3";
+          }
+        });
+        weddingAudio.addEventListener("canplay", () => {
+          audioLoadFailed = false;
+          if (musicToggleBtn) {
+            musicToggleBtn.classList.remove("needs-file");
+            musicToggleBtn.title = "Toggle background music";
+          }
+        });
+      }
+
+      if (audioFileInput && weddingAudio) {
+        audioFileInput.addEventListener("change", (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const objectUrl = URL.createObjectURL(file);
+          weddingAudio.src = objectUrl;
+          weddingAudio.load();
+          weddingAudio.muted = false;
+          weddingAudio.volume = 0.7;
+          audioLoadFailed = false;
+          if (musicToggleBtn) musicToggleBtn.classList.remove("needs-file");
+          weddingAudio.play().then(() => {
+            updateMusicToggleUI(true);
+            showToast("Wedding music loaded & playing!");
+          }).catch(() => updateMusicToggleUI(false));
+        });
+      }
+
+      function playWeddingAudio() {
+        if (!weddingAudio) return;
+        weddingAudio.muted = false;
+        weddingAudio.volume = 0.7;
+        const playPromise = weddingAudio.play();
+        if (playPromise && typeof playPromise.then === "function") {
+          playPromise
+            .then(() => {
+              audioLoadFailed = false;
+              updateMusicToggleUI(true);
+            })
+            .catch(() => {
+              updateMusicToggleUI(false);
+            });
+        }
+      }
+
+      if (musicToggleBtn && weddingAudio) {
+        musicToggleBtn.addEventListener("click", () => {
+          if (audioLoadFailed && audioFileInput) {
+            showToast("Select your din-shagna-da.mp3 file to play in preview");
+            audioFileInput.click();
+            return;
+          }
+          if (weddingAudio.paused || weddingAudio.muted) {
+            playWeddingAudio();
+          } else {
+            weddingAudio.pause();
+            updateMusicToggleUI(false);
+          }
+        });
+      }
 
       function spawnGoldDust() {
         if (!dustCanvas) return;
@@ -2359,9 +2541,12 @@
         coverGate.classList.add("seam-glow");
         spawnGoldDust();
 
+        playWeddingAudio();
+
         setTimeout(() => {
           coverGate.classList.add("opening");
           document.body.classList.remove("gate-locked");
+          if (musicToggleBtn) musicToggleBtn.classList.add("visible");
         }, 220);
 
         setTimeout(() => {
@@ -2372,6 +2557,7 @@
       function startHold(e) {
         e.preventDefault();
         if (isGateOpening) return;
+        playWeddingAudio();
         holdStart = performance.now();
         function step(now) {
           const progress = Math.min(1, (now - holdStart) / HOLD_MS);
@@ -2424,7 +2610,7 @@
         </svg>
       `;
 
-      const dateToSlide = { 24: 0, 25: 1, 26: 2 };
+      const dateToSlide = { 17: 0, 18: 0, 24: 1, 25: 2, 26: 3 };
       const nowDate = new Date();
       const isJan2027 = nowDate.getFullYear() === 2027 && nowDate.getMonth() === 0;
       const todayDay = isJan2027 ? nowDate.getDate() : -1;
@@ -2484,6 +2670,14 @@
           dtend: "20270126T113000Z",
           location: "KR Blessing, Residence & Golden Valley",
           description: "24 Jan: Sangeet Night (KR Blessing) | 25 Jan: Phoolon Wali Haldi (Home) | 26 Jan: The Wedding (Golden Valley)"
+        },
+        ramayan: {
+          filename: "Shri-Akhand-Ramayan.ics",
+          summary: "Shri Akhand Ramayan — Dr. Manvi & Saujanya",
+          dtstart: "20270117T043000Z",
+          dtend: "20270118T083000Z",
+          location: "Our Residence (Home)",
+          description: "Sunday & Monday, 17th–18th January 2027 at Our Residence (Home), followed by Bhog & Prasad."
         },
         sangeet: {
           filename: "Sangeet-Night.ics",
